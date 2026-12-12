@@ -1,0 +1,11 @@
+# Dark navy theme (indha file delete panna default light theme varum)
+[theme]
+base = "dark"
+primaryColor = "#f47230"
+backgroundColor = "#0b1220"
+secondaryBackgroundColor = "#131c2e"
+textColor = "#e8edf5"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
