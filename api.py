@@ -7,6 +7,7 @@ Docs: http://127.0.0.1:8000/docs
 from typing import List
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from predictor import MODEL_PATH, Customer, Predictor
@@ -16,6 +17,14 @@ app = FastAPI(
     version="1.0.0",
     description="Predicts how likely a bank customer is to subscribe to a term deposit "
                 "(Portuguese bank marketing data). 'duration' is intentionally NOT used (data leakage).",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 predictor = None
