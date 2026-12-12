@@ -1,66 +1,31 @@
-# Bank Term Deposit Predictor (FastAPI + Streamlit)
+# Term Deposit Predictor
 
-Predicts which bank customers are most likely to subscribe to a term deposit, using the
-Portuguese bank marketing dataset (UCI). The call `duration` is deliberately **not** used
-because it is only known after the call (data leakage).
+A machine learning web application and REST API that ranks bank customers by their likelihood of subscribing to a term deposit before a phone campaign call is made, built with a tuned **HistGradientBoosting** classifier, **FastAPI**, and **Streamlit**.
 
-## Project structure
+**Live Streamlit App:** https://customerdepositprediction-oh88htqd4tyspstsu3enyr.streamlit.app  
+**Live FastAPI Backend:** https://customer-deposit-prediction.onrender.com
 
-```
-bank_app/
-  train_model.py   # trains the model, saves model/bank_model.pkl
-  predictor.py     # model loading, input validation, prediction
-  api.py           # FastAPI backend
-  ui_helpers.py    # gauge / bars / CSV helpers for the UI
-  app.py           # Streamlit frontend
-  requirements.txt
-  bank-additional-full.csv   # <- put the dataset here
-```
+## Overview
 
-## Run it
+Outbound telemarketing campaigns face high call volume and low conversion rates. This project helps prioritize outreach by scoring customer profiles and campaign context without data leakage (excluding post-call `duration` and converting `pdays` into a prior-contact indicator).
 
-1. Install the packages (once):
-   ```
-   pip install -r requirements.txt
-   ```
-2. Copy `bank-additional-full.csv` into this folder, then train (about 10 seconds):
-   ```
-   python train_model.py
-   ```
-3. Start the API (terminal 1):
-   ```
-   python -m uvicorn api:app --reload --port 8000
-   ```
-   Interactive API docs: http://127.0.0.1:8000/docs
-4. Start the app (terminal 2, same folder):
-   ```
-   python -m streamlit run app.py
-   ```
-   Opens at http://localhost:8501
+### Key Highlights
+* **Dataset:** UCI Bank Marketing (`bank-additional-full.csv`, **41,176** customer records analysed after cleaning/deduplication; **~11%** overall subscription rate).
+* **Model Performance:** **ROC-AUC 0.812**, **PR-AUC 0.487**, with **51%** subscription rate in the top 10% score group (**4.5x** lift over baseline).
+* **Single & Batch Scoring:** Predict individual leads with preset profiles (`Strong lead`, `Student`, `Cold lead`) and what-if month/contact comparisons, or upload a CSV for bulk ranking and download.
+* **Model Insights:** Inspect ROC-AUC, PR-AUC, precision, recall, permutation feature importance, decile lift, and threshold trade-offs.
 
-## API endpoints
+## Project Structure
 
-| Method | Path | What it does |
-|---|---|---|
-| GET | `/health` | API and model status |
-| GET | `/meta` | dropdown options, test metrics, feature importance |
-| POST | `/predict` | score one customer |
-| POST | `/predict_batch` | score up to 5000 customers |
-
-Example:
-
-```
-curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d '{
-  "age": 58, "job": "retired", "marital": "married", "education": "basic.4y",
-  "default": "no", "housing": "no", "loan": "no", "contact": "cellular", "month": "oct",
-  "day_of_week": "thu", "campaign": 1, "previously_contacted": 1, "previous": 1,
-  "poutcome": "success", "euribor3m": 0.72, "cons_price_idx": 93.08, "cons_conf_idx": -26.9}'
-```
-
-## Notes
-
-- Always run `train_model.py` on the same machine / environment where you run the API
-  (the saved model depends on your scikit-learn version).
-- The model score is a ranking score, not a literal probability (class weights are used for the
-  imbalanced data). "Similar customers subscribed" shows the real historical rate for that score.
-- Test results (held-out 20%): ROC-AUC ~0.81, PR-AUC ~0.49.
+```text
+customer_deposit_prediction/
+├── api.py                      # FastAPI backend (/meta, /predict, /predict_batch)
+├── app.py                      # Streamlit frontend application
+├── ui_helpers.py               # UI components, presets, formatting, and CSV helpers
+├── predictor.py                # Model loading and inference logic
+├── train_model.py              # Model training, evaluation, and artifact generation
+├── best_bank_model.pkl         # Serialized trained model artifact
+├── bank-additional-full.csv    # Bank marketing dataset
+├── customer_deposit_pred.ipynb # Exploratory analysis and experimentation notebook
+├── requirements.txt            # Python dependencies
+└── .streamlit/config.toml      # Streamlit theme and configuration
