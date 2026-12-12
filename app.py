@@ -12,6 +12,11 @@ from ui_helpers import (BAND_STYLE, DEFAULT_API_URL, PRESETS, callout, chips, cs
                         hero_html, html_bars, pct, profile_chips, read_uploaded_csv, recommendation,
                         sample_template, side_model_card, whatif_variants)
 
+try:
+    _default_url = st.secrets.get("API_URL", DEFAULT_API_URL)
+except Exception:
+    _default_url = DEFAULT_API_URL
+
 st.set_page_config(page_title="Term Deposit Predictor", page_icon="🏦", layout="wide")
 
 st.markdown("""
@@ -130,8 +135,7 @@ def apply_preset(name):
 # ---------------------------------------------------------------- Sidebar + connection
 with st.sidebar:
     st.markdown("### ⚙️ Connection")
-    api_url = st.text_input("FastAPI URL", value=DEFAULT_API_URL).strip().rstrip("/")
-
+    api_url = st.text_input("FastAPI URL", value=_default_url).strip().rstrip("/")
 meta, api_error = None, None
 try:
     meta = fetch_meta(api_url)
