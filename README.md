@@ -2,7 +2,7 @@
 
 A machine learning web application and REST API that ranks bank customers by their likelihood of subscribing to a term deposit before a phone campaign call is made, built with a tuned **HistGradientBoosting** classifier, **FastAPI**, and **Streamlit**.
 
-**Live Streamlit App:** https://customerdepositprediction-oh88htqd4tyspstsu3enyr.streamlit.app  
+**Live Streamlit App:** https://customerdepositprediction-oh88htqd4tyspstsu3enyr.streamlit.app/  
 **Live FastAPI Backend:** https://customer-deposit-prediction.onrender.com
 
 ## Overview
